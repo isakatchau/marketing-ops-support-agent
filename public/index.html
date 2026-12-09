@@ -26,6 +26,7 @@
   form { position:fixed; left:0; right:0; bottom:0; background:var(--bg); border-top:1px solid var(--line); padding:12px 16px; }
   .row { max-width:760px; margin:0 auto; display:flex; gap:8px; }
   input { flex:1; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font:inherit; }
+  .disclaimer { max-width:760px; margin:0 auto 8px; font-size:12px; color:var(--muted); text-align:center; }
   #reset { padding:0 14px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font:inherit; cursor:pointer; }
   #reset:hover { border-color:var(--accent); }
   button[type=submit] { padding:0 18px; border:0; border-radius:10px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
@@ -40,6 +41,7 @@
   <div id="log"></div>
 </main>
 <form id="f">
+  <p class="disclaimer">This is an AI agent and it can make mistakes. Check important answers with the Marketing Ops team.</p>
   <div class="row">
     <input id="q" maxlength="800" placeholder="Ask about lifecycle stages, lead scoring, UTMs, attribution, workflows..." autocomplete="off">
     <button type="button" id="reset" title="Clear the conversation">New chat</button>
