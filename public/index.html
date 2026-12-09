@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Ops Help Desk</title>
+<style>
+  :root { --bg:#f6f5f2; --panel:#fff; --ink:#1b1d21; --muted:#6a6f78; --line:#e3e1dc; --accent:#2457d6; --warn:#a15c00; --warn-bg:#fff4e0; --ok-bg:#eef3ff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141518; --panel:#1d1f23; --ink:#e9e9ea; --muted:#9aa0aa; --line:#2e3137; --accent:#7aa2ff; --warn:#ffb54d; --warn-bg:#2b2213; --ok-bg:#1c2438; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:32px 16px 120px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  .chip { border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:999px; padding:6px 12px; font-size:13px; cursor:pointer; }
+  .chip:hover { border-color:var(--accent); }
+  .msg { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:12px 0; }
+  .q { background:transparent; border-style:dashed; }
+  .handoff { background:var(--warn-bg); border-color:var(--warn); }
+  .label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
+  .sources { margin-top:10px; font-size:13px; color:var(--muted); }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:6px; background:var(--ok-bg); margin-right:6px; }
+  details { margin-top:10px; font-size:12px; color:var(--muted); }
+  pre { white-space:pre-wrap; margin:6px 0 0; }
+  form { position:fixed; left:0; right:0; bottom:0; background:var(--bg); border-top:1px solid var(--line); padding:12px 16px; }
+  .row { max-width:760px; margin:0 auto; display:flex; gap:8px; }
+  input { flex:1; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font:inherit; }
+  button[type=submit] { padding:0 18px; border:0; border-radius:10px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Marketing Ops Help Desk</h1>
+  <p class="sub">Answers questions about Northwind's marketing operations (a fictional company) using only its internal knowledge base, powered by Grok. When the answer isn't in the knowledge base, it hands the question to a person instead of guessing.</p>
+  <div class="chips" id="chips"></div>
+  <div id="log"></div>
+</main>
+<form id="f">
+  <div class="row">
+    <input id="q" maxlength="800" placeholder="Ask about lifecycle stages, lead scoring, UTMs, attribution, workflows..." autocomplete="off">
+    <button type="submit" id="send">Ask</button>
+  </div>
+</form>
+<script>
+const examples = [
+  'What lead score does a contact need to become an MQL?',
+  'What values are allowed for utm_medium?',
+  'How fast do SDRs have to respond to a demo request?',
+  'I found a duplicate contact, should I delete it?',
+  'What is the marketing budget for next quarter?'
+];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+examples.forEach((e) => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.type = 'button'; b.textContent = e;
+  b.onclick = () => ask(e);
+  $('chips').appendChild(b);
+});
+function add(html, cls) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (cls || ''); d.innerHTML = html;
+  $('log').appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  return d;
+}
+async function ask(question) {
+  if (!question.trim()) return;
+  add('<div class="label">You</div>' + esc(question), 'q');
+  const pending = add('<div class="label">Assistant</div>Thinking...');
+  $('send').disabled = true;
+  try {
+    const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question }) });
+    const r = await res.json();
+    if (!res.ok) throw new Error(r.error || res.status);
+    pending.className = 'msg' + (r.handoff ? ' handoff' : '');
+    pending.innerHTML =
+      '<div class="label">' + (r.handoff ? 'Handed off to Marketing Ops' : 'Assistant') + '</div>' +
+      esc(r.answer) +
+      (r.handoff ? '<div class="sources">Reason: ' + esc(r.handoff_reason) + '<br>A ticket would be created for the Marketing Ops team (demo: logged only).</div>' : '') +
+      (r.sourceDetails && r.sourceDetails.length ? '<div class="sources"><span class="tag">' + esc(r.confidence) + ' confidence</span>Sources: ' + r.sourceDetails.map((s) => esc(s.title)).join(' · ') + '</div>' : '') +
+      '<details><summary>How this answer was produced</summary><pre>' + esc(JSON.stringify(r.debug, null, 2)) + '</pre></details>';
+  } catch (e) {
+    pending.className = 'msg handoff';
+    pending.innerHTML = '<div class="label">Error</div>Something went wrong (' + esc(e.message) + ').';
+  } finally {
+    $('send').disabled = false;
+  }
+}
+$('f').onsubmit = (e) => { e.preventDefault(); const v = $('q').value; $('q').value = ''; ask(v); };
+</script>
+</body>
+</html>

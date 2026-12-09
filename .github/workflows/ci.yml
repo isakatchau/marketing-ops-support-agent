@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run eval
+        env:
+          XAI_API_KEY: ''
+      # Full eval against Grok runs when the XAI_API_KEY secret is configured in the repository.
+      - name: Live eval
+        if: ${{ env.XAI_API_KEY != '' }}
+        run: npm run eval
