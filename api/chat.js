@@ -11,6 +11,9 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Use POST' });
   }
   const requestId = randomUUID();
+  if (!process.env.XAI_API_KEY) {
+    return res.status(503).json({ requestId, error: 'The AI service is not configured yet (XAI_API_KEY missing).' });
+  }
   try {
     llm ??= createGrokClient();
     const question = req.body?.question;

@@ -11,7 +11,7 @@ question
   -> input checks (empty, too long) and PII redaction (emails, phone numbers)
   -> BM25 search over the knowledge base sections
   -> nothing relevant?  -> hand off, no model call
-  -> Grok (xAI API, temperature 0, JSON mode) with the top 4 sections
+  -> Grok (xAI Responses API, temperature 0, strict JSON schema) with the top 4 sections
   -> output contract check:
        valid JSON, allowed values, length limit,
        every cited source was actually retrieved,
@@ -47,7 +47,7 @@ npm run build                      # rebuild lib/kb-data.js after editing kb/*.m
 XAI_API_KEY=... npm run ask -- "Which utm_medium values are allowed?"
 ```
 
-Deploy on Vercel: import the repository, set the `XAI_API_KEY` environment variable (and optionally `XAI_MODEL`, default `grok-3-mini`), deploy. The page is `public/index.html` and the API is `api/chat.js`.
+Deploy on Vercel: import the repository, set the `XAI_API_KEY` environment variable (optionally `XAI_MODEL`, default `grok-4.3`, and `XAI_REASONING_EFFORT`), deploy. The page is `public/index.html` and the API is `api/chat.js`.
 
 ## Layout
 
@@ -56,7 +56,7 @@ kb/                 knowledge base, one Markdown file per topic, one section per
 lib/retrieval.js    chunking and BM25 search
 lib/guardrails.js   input checks, PII redaction, output contract validation
 lib/agent.js        system prompt, retrieval -> model -> validation -> retry/handoff
-lib/llm.js          xAI chat completions client (OpenAI-compatible)
+lib/llm.js          xAI Responses API client with a strict JSON schema
 api/chat.js         Vercel function, structured logs, handoff ticket (demo: logged)
 public/index.html   chat UI with sources, confidence and a trace of each answer
 evals/cases.json    eval set; scripts/run-evals.js runs it

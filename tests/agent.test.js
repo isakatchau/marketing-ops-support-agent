@@ -108,3 +108,20 @@ test('kb-data.js is in sync with kb/*.md', async () => {
     .flatMap((f) => chunkMarkdown(f, readFileSync(new URL(f, dir), 'utf8')));
   assert.deepEqual(fresh, CHUNKS, 'run npm run build');
 });
+
+test('Grok client sends a strict JSON schema and reads output_text from the Responses API', async () => {
+  const { createGrokClient } = await import('../lib/llm.js');
+  let sent;
+  const client = createGrokClient({
+    apiKey: 'k',
+    fetchImpl: async (url, init) => {
+      sent = { url, body: JSON.parse(init.body) };
+      return { ok: true, json: async () => ({ output: [{ type: 'message', content: [{ type: 'output_text', text: '{"a":1}' }] }] }) };
+    },
+  });
+  const r = await client.complete([{ role: 'user', content: 'hi' }]);
+  assert.equal(r.content, '{"a":1}');
+  assert.match(sent.url, /\/v1\/responses$/);
+  assert.equal(sent.body.text.format.type, 'json_schema');
+  assert.equal(sent.body.text.format.strict, true);
+});
