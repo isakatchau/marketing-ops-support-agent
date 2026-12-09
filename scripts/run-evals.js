@@ -28,6 +28,7 @@ for (const c of cases) {
   if (live) {
     const r = await answerQuestion(c.q, { llm });
     if (r.handoff !== c.expect_handoff) problems.push(`handoff=${r.handoff}, expected ${c.expect_handoff}`);
+    if (r.trace.outcome === 'handoff_llm_error') problems.push(`API error: ${r.trace.error}`);
     if (!c.expect_handoff) {
       if (!r.sources.some((s) => matches(s, c.expect_source))) problems.push(`answer did not cite ${c.expect_source}`);
       for (const term of c.must_include || []) {
