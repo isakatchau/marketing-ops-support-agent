@@ -32,7 +32,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       requestId,
       ...publicResult,
-      debug: { retrieved: trace.retrieved, attempts: trace.attempts, outcome: trace.outcome, piiRemoved: trace.pii },
+      debug: { retrieved: trace.retrieved, attempts: trace.attempts, outcome: trace.outcome, piiRemoved: trace.pii, upstreamError: trace.error ? trace.error.slice(0, 160) : undefined },
     });
   } catch (err) {
     console.error(JSON.stringify({ requestId, error: String(err.message || err) }));
