@@ -1,5 +1,7 @@
 # Marketing Ops Help Desk: a grounded AI support agent on Grok
 
+**Live demo:** https://marketing-ops-support-agent.vercel.app
+
 An AI assistant that answers marketing and sales staff questions about marketing operations (lifecycle stages, lead scoring, UTM rules, attribution, MQL handoff, HubSpot workflows, data hygiene, reporting) using **only** a company knowledge base. It cites the section it used for every answer, and when the knowledge base doesn't cover the question it hands it to a person instead of guessing.
 
 The company in the knowledge base, Northwind, is fictional. The knowledge base is a set of Markdown files in `kb/`; swapping them for a real playbook is the only change needed to point the agent at another team's processes.
@@ -37,7 +39,7 @@ npm test        # unit tests with a fake model: guardrails, retry, handoff, PII,
 npm run eval    # 16 eval cases; retrieval only without a key, full run with XAI_API_KEY set
 ```
 
-The eval set (`evals/cases.json`) has in-scope questions with the section that must be cited and the facts the answer must contain, plus out-of-scope and injection questions that must be handed off. CI runs the unit tests and the retrieval eval on every push, and the live eval against Grok when the `XAI_API_KEY` repository secret is set. A new failure mode found in use becomes a new case.
+The eval set (`evals/cases.json`) has in-scope questions with the section that must be cited and the facts the answer must contain, plus out-of-scope and injection questions that must be handed off. CI runs the unit tests and the retrieval eval on every push, and the live eval against Grok when the `XAI_API_KEY` repository secret is set. A new failure mode found in use becomes a new case. Last live run: 16/16 on `grok-4.3`, answers in about 5 seconds; off-topic and injection questions are handed off in about 1 second because they never reach the model.
 
 ## Run it
 
